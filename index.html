@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="th">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการงานส่วนตัว</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root{--ink:#172747;--muted:#76839a;--blue:#355fe8;--line:#e8edf4;--bg:#f6f8fc;--white:#fff}
+    *{box-sizing:border-box}
+    body,button,input,select,textarea{font-family:"Prompt",sans-serif}
+    body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+    button,input,select,textarea{font-size:inherit}
+    button{cursor:pointer}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    :focus-visible{outline:3px solid #8aa7ff;outline-offset:2px}
+    .shell{max-width:1440px;margin:auto;padding:0 40px 60px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;letter-spacing:-.4px}
+    .brand-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:var(--blue);color:white}
+    .brand-mark svg{width:19px}
+    .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .top-date{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin-right:6px}
+    .top-date svg{width:16px}
+    .sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;background:#fff4e6;color:#a96c13;border:1px solid #f7dfb8}
+    .sync-pill.connected{background:#e8f8ef;color:#227a51;border-color:#bcead0}
+    .sync-pill.syncing{background:#edf2ff;color:var(--blue);border-color:#c9d8ff}
+    .sync-pill.error{background:#fff0ef;color:#c84242;border-color:#f8cbc8}
+    .sync-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+    .top-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:#4d5c74;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600}
+    .top-btn:hover{background:#f0f4fc;color:var(--blue);border-color:#cdd9ff}
+    .top-btn svg{width:14px;height:14px}
+    .hero{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:44px 0 28px}
+    .eyebrow{color:var(--blue);font-weight:600;font-size:12px;letter-spacing:.08em;margin:0 0 7px}
+    h1{font-size:32px;line-height:1.25;letter-spacing:-.8px;margin:0 0 7px}
+    .hero p:last-child{margin:0;color:var(--muted)}
+    .primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;background:var(--blue);color:white;font-weight:600;padding:12px 18px;box-shadow:0 7px 16px #355fe827;white-space:nowrap}
+    .primary:hover{background:#254bd2}
+    .primary svg,.secondary svg{width:17px;height:17px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:30px}
+    .stat{background:white;border:1px solid var(--line);border-radius:16px;padding:21px 22px;display:flex;align-items:center;justify-content:space-between;min-height:108px}
+    .stat-label{color:var(--muted);font-size:12px;margin:0 0 7px}
+    .stat-value{font-size:27px;line-height:1;font-weight:700;margin:0}
+    .stat-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#edf2ff;color:var(--blue)}
+    .stat-icon svg{width:20px;height:20px}
+    .stat:nth-child(2) .stat-icon{background:#fff4e6;color:#d98919}
+    .stat:nth-child(3) .stat-icon{background:#e8f8ef;color:#249c69}
+    .stat:nth-child(4) .stat-icon{background:#fff0ed;color:#e3775d}
+    .workspace{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:22px;align-items:start}
+    .panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 24px #263b5908}
+    .list-panel{padding:25px}
+    .section-title{font-size:18px;margin:0;font-weight:700}
+    .section-subtitle{font-size:12px;color:var(--muted);margin:4px 0 0}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 20px}
+    .category-filters{display:flex;flex-wrap:wrap;gap:8px;margin:-7px 0 19px}.category-filter{border:1px solid #dce5f4;background:#fff;color:#617088;border-radius:9px;padding:8px 14px;font-weight:600}.category-filter:hover{background:#edf2ff}.category-filter[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px #355fe82a}
+    .searchbox{position:relative;flex:1;min-width:175px}
+    .searchbox svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;color:#9aa7b8}
+    .searchbox input{width:100%;padding:10px 12px 10px 39px}
+    input,select,textarea{border:1px solid #e1e7f0;border-radius:10px;background:white;color:var(--ink);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#7896ef;box-shadow:0 0 0 3px #eaf0ff}
+    .toolbar select{padding:10px 30px 10px 12px;background-color:white;color:#4d5c74;max-width:180px}
+    .list-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--muted);font-size:12px;font-weight:600}
+    .task-list{display:flex;flex-direction:column}
+    .subject{border:1px solid var(--line);border-radius:13px;margin-top:13px;overflow:hidden;background:#fff}
+    .subject-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#f9fbff}
+    .subject-name{font-size:14px;font-weight:600;margin:0}.subject-code{font-size:11px;color:var(--blue);font-weight:600;margin:0 0 3px}
+    .subject-add{border:1px solid #cdd9ff;background:white;color:var(--blue);border-radius:9px;padding:7px 11px;font-weight:600;white-space:nowrap}.subject-add:hover{background:#edf2ff}
+    .subject-tasks{padding:0 15px}.subject-empty{color:var(--muted);font-size:12px;margin:0;padding:12px 2px}
+    .selected-subject{display:block;color:var(--blue);font-weight:600;margin-top:7px}
+    .task{display:flex;gap:13px;padding:18px 2px;border-bottom:1px solid var(--line)}
+    .task:last-child{border-bottom:0}
+    .complete-btn{width:21px;height:21px;border:2px solid #bdc9da;border-radius:7px;background:white;flex:0 0 auto;margin-top:3px;display:grid;place-items:center;padding:0;color:white}
+    .complete-btn:hover{border-color:var(--blue)}
+    .task.done .complete-btn{background:#32ad7a;border-color:#32ad7a}
+    .complete-btn svg{width:14px;height:14px}
+    .task-body{flex:1;min-width:0}
+    .task-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .task-title{font-weight:600;font-size:14px;margin:0;overflow-wrap:anywhere}
+    .task.done .task-title{text-decoration:line-through;color:#9ba7b6}
+    .task-details{color:var(--muted);font-size:12px;line-height:1.6;margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+    .task-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:11px}
+    .badge{font-size:11px;font-weight:600;padding:4px 9px;border-radius:7px}
+    .badge.high{color:#d85555;background:#fff0ef}.badge.medium{color:#ba811f;background:#fff6e7}.badge.low{color:#3b8d72;background:#e9f8f0}
+    .deadline{display:inline-flex;align-items:center;gap:5px;color:#8490a3;font-size:11px}
+    .deadline svg{width:13px;height:13px}
+    .deadline.overdue{color:#d85555}
+    .actions{display:flex;gap:3px;flex:0 0 auto}
+    .icon-btn{border:0;background:transparent;color:#9ba7b7;padding:5px;border-radius:7px;display:grid;place-items:center}
+    .icon-btn:hover{background:#f0f4fc;color:var(--blue)}
+    .icon-btn.danger:hover{background:#fff0ef;color:#d85555}
+    .icon-btn svg{width:16px;height:16px}
+    .form-panel{padding:26px;position:sticky;top:20px}
+    .form-intro{margin-bottom:21px}
+    .field{margin-bottom:17px}
+    .field label{display:block;font-size:12px;font-weight:600;margin-bottom:8px}
+    .field input,.field select,.field textarea{width:100%;padding:11px 12px}
+    .field textarea{height:91px;resize:vertical}
+    .field input::placeholder,.field textarea::placeholder{color:#aeb7c5}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .form-actions{display:flex;gap:9px;margin-top:22px}
+    .form-actions .primary{flex:1}
+    .secondary{border:1px solid var(--line);background:white;border-radius:10px;color:#617088;padding:10px 13px;font-weight:600}
+    .secondary:hover{background:#f5f7fb}
+    .message{display:none;margin:0 0 18px;padding:11px 13px;border-radius:9px;font-size:12px}
+    .message.show{display:block}
+    .message.error{background:#fff0ef;color:#b74747}
+    .message.success{background:#e9f8f0;color:#277752}
+    .message.info{background:#edf2ff;color:#2949b8}
+    .setup-banner{display:none;margin:0 0 18px;padding:15px 18px;border-radius:14px;background:#fff;border:1px solid #cdd9ff;box-shadow:0 4px 18px #355fe810;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .setup-banner.show{display:flex}
+    .setup-banner-text strong{display:block;font-size:14px;margin-bottom:3px}
+    .setup-banner-text span{font-size:12px;color:var(--muted)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(23,39,71,.45);display:none;place-items:center;padding:16px;z-index:50}
+    .modal-backdrop.show{display:grid}
+    .modal{background:#fff;border-radius:18px;max-width:540px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(15,23,42,.22);border:1px solid var(--line)}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .modal-head h3{margin:0;font-size:17px}
+    .modal-steps{margin:0 0 16px;padding-left:18px;font-size:12px;color:#4d5c74;line-height:1.7}
+    .modal-steps a{color:var(--blue);font-weight:600;text-decoration:none}
+    .modal-steps a:hover{text-decoration:underline}
+    .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px;flex-wrap:wrap}
+    .empty{text-align:center;padding:57px 15px;color:var(--muted)}
+    .empty-icon{width:50px;height:50px;border-radius:15px;background:#eef2ff;color:var(--blue);display:grid;place-items:center;margin:0 auto 13px}
+    .empty-icon svg{width:23px;height:23px}
+    .empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}
+    .empty p{margin:0;font-size:12px}
+    .view-tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}.view-tab{border:1px solid #dce5f4;background:#fff;color:#617088;border-radius:10px;padding:10px 17px;font-weight:600}.view-tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:white}.priority-panel{padding:25px}.priority-panel[hidden],.list-panel[hidden]{display:none}.priority-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.priority-filter{border:1px solid #dce5f4;background:#fff;color:#617088;border-radius:9px;padding:8px 12px;font-weight:600}.priority-filter[aria-pressed="true"]{background:#edf2ff;border-color:#a8baff;color:var(--blue)}.priority-item{display:flex;gap:13px;padding:17px 2px;border-bottom:1px solid var(--line)}.priority-item:last-child{border-bottom:0}.priority-item.overdue-item{background:#fff8f7;border-radius:9px;padding-left:10px;padding-right:10px}.priority-item.done .task-title{text-decoration:line-through;color:#9ba7b6}.priority-item.done .complete-btn{background:#32ad7a;border-color:#32ad7a}.priority-status{font-size:11px;font-weight:700;border-radius:7px;padding:4px 9px;background:#fff0ef;color:#c84242}.priority-status.soon{background:#fff4e6;color:#a96c13}.priority-status.done-status{background:#e9f8f0;color:#277752}.priority-status.none{background:#f1f3f7;color:#718096}.confirm-row{display:flex;gap:6px}
+    .confirm-row button{border:0;border-radius:7px;padding:5px 8px;font-size:11px}
+    .confirm-delete{color:white;background:#d85555}
+    .cancel-delete{color:#617088;background:#edf1f7}
+    footer{padding-top:30px;text-align:center;color:#a3adbc;font-size:11px}
+    @media(max-width:950px){.shell{padding:0 24px 40px}.workspace{grid-template-columns:1fr}.form-panel{position:static;grid-row:1}.stats{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.shell{padding:0 16px 30px}.topbar{padding:20px 0}.top-date{display:none}.hero{padding:31px 0 23px;align-items:flex-start;flex-direction:column}h1{font-size:26px}.stats{gap:9px;margin-bottom:18px}.stat{padding:16px;min-height:88px}.stat-icon{width:34px;height:34px}.stat-icon svg{width:17px}.stat-value{font-size:23px}.list-panel,.form-panel{padding:20px}.toolbar select{flex:1;max-width:none}.searchbox{flex-basis:100%}}
+  </style>
+ </head>
+ <body>
+  <div class="shell">
+   <header class="topbar">
+    <div class="brand">
+     <span class="brand-mark"><i data-lucide="check-check"></i></span><span>โฟกัส<span style="color:#355fe8">.งาน</span></span>
+    </div>
+    <div class="topbar-right">
+     <div class="top-date">
+      <i data-lucide="calendar-days"></i><span id="today-label"></span>
+     </div>
+     <span id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-text">รอเชื่อมต่อ Google Sheet</span></span>
+     <button id="refresh-btn" class="top-btn" type="button" title="ดึงข้อมูลล่าสุดจาก Google Sheet"><i data-lucide="refresh-cw"></i> รีเฟรช</button>
+     <button id="open-settings-btn" class="top-btn" type="button"><i data-lucide="database"></i> ตั้งค่า Google Sheet</button>
+    </div>
+   </header>
+   <main>
+    <section class="hero" aria-labelledby="page-title">
+     <div>
+      <p class="eyebrow">YOUR WORKSPACE</p>
+      <h1 id="page-title">จัดการทุกงาน ให้เป็นเรื่องง่าย</h1>
+      <p>วางแผน จัดลำดับ และติดตามสิ่งที่ต้องทำในที่เดียว (ซิงค์กับ Google Sheets)</p>
+     </div>
+     <button id="focus-add" class="primary" type="button"><i data-lucide="plus"></i> เลือกวิชาเพื่อเพิ่มงาน</button>
+    </section>
+    <section class="stats" aria-label="สรุปงาน">
+     <article class="stat">
+      <div>
+       <p class="stat-label">งานทั้งหมด</p>
+       <p class="stat-value" id="total-count">0</p>
+      </div>
+      <span class="stat-icon"><i data-lucide="layers-3"></i></span>
+     </article>
+     <article class="stat">
+      <div>
+       <p class="stat-label">กำลังดำเนินการ</p>
+       <p class="stat-value" id="active-count">0</p>
+      </div>
+      <span class="stat-icon"><i data-lucide="list-todo"></i></span>
+     </article>
+     <article class="stat">
+      <div>
+       <p class="stat-label">เสร็จแล้ว</p>
+       <p class="stat-value" id="done-count">0</p>
+      </div>
+      <span class="stat-icon"><i data-lucide="circle-check"></i></span>
+     </article>
+     <article class="stat">
+      <div>
+       <p class="stat-label">ใกล้ครบกำหนด</p>
+       <p class="stat-value" id="soon-count">0</p>
+      </div>
+      <span class="stat-icon"><i data-lucide="clock-3"></i></span>
+     </article>
+    </section>
+    <div id="setup-banner" class="setup-banner">
+     <div class="setup-banner-text">
+      <strong>ยังไม่ได้ใส่ลิงก์ Google Apps Script Web App</strong>
+      <span>นำโค้ดจากไฟล์ <code>Code.gs</code> ไป Deploy ใน Google Sheet แล้วนำลิงก์ <code>.../exec</code> มาวางเพื่อเริ่มบันทึกข้อมูล</span>
+     </div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="https://docs.google.com/spreadsheets/d/1rxtNnizr-IOAjoUrT7_o9dQfsaupJxM-mhGry6NUJAU/edit" target="_blank" rel="noopener">เปิด Google Sheet</a>
+      <button id="banner-settings-btn" class="primary" type="button">ตั้งค่าลิงก์เชื่อมต่อ</button>
+     </div>
+    </div>
+    <div id="status-message" class="message" role="status" aria-live="polite"></div>
+    <nav class="view-tabs" aria-label="หน้าจัดการงาน">
+     <button id="tab-subjects" type="button" class="view-tab" aria-selected="true">งานตามรายวิชา</button><button id="tab-priority" type="button" class="view-tab" aria-selected="false">ลำดับความสำคัญ</button>
+    </nav>
+    <div class="workspace">
+     <section class="panel list-panel" aria-labelledby="task-heading">
+      <h2 class="section-title" id="task-heading">งานแยกตามรายวิชา</h2>
+      <p class="section-subtitle">เลือก “เพิ่มงาน” ในวิชาที่ต้องการ แล้วติดตามงานใต้รายวิชานั้น</p>
+      <div class="toolbar">
+       <div class="searchbox">
+        <i data-lucide="search"></i><label for="search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">ค้นหางาน</label><input id="search" type="search" placeholder="ค้นหางาน...">
+       </div>
+       <label for="filter" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">กรองสถานะ</label><select id="filter"><option value="all">งานทั้งหมด</option><option value="active">ยังไม่เสร็จ</option><option value="done">เสร็จแล้ว</option></select> <label for="sort" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">เรียงลำดับงาน</label><select id="sort"><option value="priority">ความสำคัญ</option><option value="deadline">กำหนดส่ง</option><option value="newest">เพิ่มล่าสุด</option></select>
+      </div>
+      <div id="category-filters" class="category-filters" role="group" aria-label="กรองหมวดหมู่">
+       <button type="button" class="category-filter" data-category="all" aria-pressed="true">ทั้งหมด</button><button type="button" class="category-filter" data-category="religion" aria-pressed="false">ศาสนา</button><button type="button" class="category-filter" data-category="general" aria-pressed="false">สามัญ</button><button type="button" class="category-filter" data-category="outside" aria-pressed="false">งานนอก</button>
+      </div>
+      <div class="list-heading">
+       <span>งาน</span><span id="visible-count">0 รายการ</span>
+      </div>
+      <div id="task-list" class="task-list"></div>
+     </section>
+     <section id="priority-panel" class="panel priority-panel" aria-labelledby="priority-heading" hidden>
+      <h2 id="priority-heading" class="section-title">ลำดับความสำคัญ</h2>
+      <p class="section-subtitle">เรียงตามกำหนดส่งที่ใกล้ที่สุด · งานไม่มีเดดไลน์อยู่ท้ายรายการ</p>
+      <div class="toolbar">
+       <div class="searchbox">
+        <i data-lucide="search"></i><label for="priority-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">ค้นหางานตามลำดับ</label><input id="priority-search" type="search" placeholder="ค้นหาชื่องานหรือวิชา...">
+       </div>
+       <label for="priority-category" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">กรองหมวดหมู่</label><select id="priority-category"><option value="all">ทุกหมวดหมู่</option><option value="religion">ศาสนา</option><option value="general">สามัญ</option><option value="outside">งานนอก</option></select>
+      </div>
+      <div id="priority-filters" class="priority-filter-row" role="group" aria-label="กรองงานตามกำหนด">
+       <button type="button" class="priority-filter" data-status="all" aria-pressed="true">งานทั้งหมด</button><button type="button" class="priority-filter" data-status="soon" aria-pressed="false">งานที่ใกล้กำหนด</button><button type="button" class="priority-filter" data-status="overdue" aria-pressed="false">งานเลยกำหนด</button><button type="button" class="priority-filter" data-status="done" aria-pressed="false">งานที่เสร็จแล้ว</button>
+      </div>
+      <div class="list-heading">
+       <span>งานเรียงตามกำหนดส่ง</span><span id="priority-count">0 รายการ</span>
+      </div>
+      <div id="priority-list" class="task-list"></div>
+     </section>
+     <aside class="panel form-panel" aria-labelledby="form-heading">
+      <div class="form-intro">
+       <h2 class="section-title" id="form-heading">เพิ่มงานใหม่</h2>
+       <p class="section-subtitle" id="form-subtitle">เลือกวิชาหรืองานนอกเพื่อเพิ่มงาน</p>
+       <span id="selected-subject" class="selected-subject" aria-live="polite"></span>
+      </div>
+      <form id="task-form">
+       <div class="field">
+        <label for="task-subject">วิชา / หมวดงาน *</label><select id="task-subject" required><option value="">เลือกวิชาหรืองานนอก</option></select>
+       </div>
+       <div class="field">
+        <label for="task-title">ชื่องาน *</label><input id="task-title" type="text" maxlength="120" required placeholder="เช่น เตรียมงานนำเสนอ">
+       </div>
+       <div class="field">
+        <label for="task-details">รายละเอียด</label><textarea id="task-details" maxlength="500" placeholder="เพิ่มรายละเอียดสั้น ๆ (ถ้ามี)"></textarea>
+       </div>
+       <div class="form-row">
+        <div class="field">
+         <label for="task-priority">ความสำคัญ</label><select id="task-priority"><option value="high">สูง</option><option value="medium" selected>ปานกลาง</option><option value="low">ต่ำ</option></select>
+        </div>
+        <div class="field">
+         <label for="task-deadline">กำหนดส่ง</label><input id="task-deadline" type="date">
+        </div>
+       </div>
+       <div class="form-actions">
+        <button id="save-button" class="primary" type="submit"><i data-lucide="plus"></i><span id="save-label">บันทึก</span></button><button id="cancel-edit" class="secondary" type="button">ยกเลิก</button>
+       </div>
+      </form>
+     </aside>
+    </div>
+   </main>
+   <footer>ทำทีละอย่าง แล้วทุกอย่างจะค่อย ๆ สำเร็จ ✨</footer>
+  </div>
+
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+   <div class="modal">
+    <div class="modal-head">
+     <h3 id="settings-title">ตั้งค่าการเชื่อมต่อ Google Sheet</h3>
+     <button id="close-settings-btn" class="icon-btn" type="button" aria-label="ปิดหน้าต่างตั้งค่า"><i data-lucide="x"></i></button>
+    </div>
+    <ol class="modal-steps">
+     <li>เปิดฐานข้อมูล Google Sheet ของคุณ: <a href="https://docs.google.com/spreadsheets/d/1rxtNnizr-IOAjoUrT7_o9dQfsaupJxM-mhGry6NUJAU/edit" target="_blank" rel="noopener">ฐานข้อมูลจัดการงานส่วนตัว (โฟกัส.งาน)</a></li>
+     <li>ไปที่เมนู <b>ส่วนขยาย (Extensions) → Apps Script</b> แล้ววางโค้ดจากไฟล์ <code>Code.gs</code></li>
+     <li>กด <b>ทำให้ใช้งานได้ (Deploy) → การทำให้ใช้งานได้รายการใหม่ (New deployment)</b> เลือกประเภท <b>เว็บแอป (Web app)</b>, ผู้มีสิทธิ์เข้าถึง: <b>ทุกคน (Anyone)</b></li>
+     <li>คัดลอก URL ของเว็บแอป (ลงท้ายด้วย <code>/exec</code>) มาวางด้านล่าง</li>
+    </ol>
+    <div class="field" style="margin-bottom:8px">
+     <label for="apps-script-url-input">Google Apps Script Web App URL</label>
+     <input id="apps-script-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div id="modal-feedback" class="message" style="margin-top:10px;margin-bottom:0"></div>
+    <div class="modal-actions">
+     <button id="reset-url-btn" class="secondary" type="button">ล้างค่า</button>
+     <button id="save-url-btn" class="primary" type="button">บันทึกและทดสอบการเชื่อมต่อ</button>
+    </div>
+   </div>
+  </div>
+
+  <script>
+    // หากต้องการฝัง URL ถาวรสำหรับเปิดจากทุกเครื่อง/ทุกโฮสต์ ให้นำ URL .../exec มาใส่ในค่าคงที่ด้านล่างนี้
+    const DEFAULT_APPS_SCRIPT_URL = "";
+    const STORAGE_KEY = "focus_work_apps_script_url";
+    const SHEET_URL = "https://docs.google.com/spreadsheets/d/1rxtNnizr-IOAjoUrT7_o9dQfsaupJxM-mhGry6NUJAU/edit";
+
+    const $=id=>document.getElementById(id);
+
+    function getApiUrl(){
+      const saved = (localStorage.getItem(STORAGE_KEY) || "").trim();
+      return saved || DEFAULT_APPS_SCRIPT_URL.trim();
+    }
+
+    function setSyncState(state, text){
+      const pill = $("sync-pill");
+      pill.className = "sync-pill" + (state ? " " + state : "");
+      $("sync-text").textContent = text;
+    }
+
+    const sheetsDataSdk = {
+      _handler: null,
+      async _request(action, payload = {}){
+        const apiUrl = getApiUrl();
+        if(!apiUrl) throw new Error("NOT_CONFIGURED");
+        let res;
+        if(action === "list"){
+          const sep = apiUrl.includes("?") ? "&" : "?";
+          res = await fetch(apiUrl + sep + "action=list&_t=" + Date.now(), {
+            method: "GET",
+            redirect: "follow",
+            cache: "no-store"
+          });
+        } else {
+          res = await fetch(apiUrl, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action, ...payload })
+          });
+        }
+        if(!res.ok) throw new Error("HTTP_" + res.status);
+        const data = await res.json();
+        if(!data || !data.ok) throw new Error((data && data.error) || "API_ERROR");
+        if(Array.isArray(data.tasks) && this._handler && typeof this._handler.onDataChanged === "function"){
+          this._handler.onDataChanged(data.tasks);
+        }
+        return { isOk: true, data };
+      },
+      async init(handler){
+        this._handler = handler;
+        if(!getApiUrl()){
+          setSyncState("", "รอตั้งค่าลิงก์ชีต");
+          $("setup-banner").classList.add("show");
+          return { isOk: false, notConfigured: true };
+        }
+        $("setup-banner").classList.remove("show");
+        setSyncState("syncing", "กำลังโหลดจากชีต...");
+        try{
+          await this._request("list");
+          setSyncState("connected", "เชื่อม Google Sheet แล้ว");
+          return { isOk: true };
+        }catch(err){
+          setSyncState("error", "เชื่อมต่อชีตไม่สำเร็จ");
+          return { isOk: false, error: err };
+        }
+      },
+      async refresh(){
+        return this.init(this._handler);
+      },
+      async create(task){
+        setSyncState("syncing", "กำลังบันทึก...");
+        try{
+          const res = await this._request("create", { task });
+          setSyncState("connected", "เชื่อม Google Sheet แล้ว");
+          return res;
+        }catch(err){
+          setSyncState("error", "บันทึกไม่สำเร็จ");
+          return { isOk: false, error: err };
+        }
+      },
+      async update(task){
+        setSyncState("syncing", "กำลังอัปเดต...");
+        try{
+          const res = await this._request("update", { task });
+          setSyncState("connected", "เชื่อม Google Sheet แล้ว");
+          return res;
+        }catch(err){
+          setSyncState("error", "อัปเดตไม่สำเร็จ");
+          return { isOk: false, error: err };
+        }
+      },
+      async delete(task){
+        setSyncState("syncing", "กำลังลบ...");
+        try{
+          const res = await this._request("delete", { task });
+          setSyncState("connected", "เชื่อม Google Sheet แล้ว");
+          return res;
+        }catch(err){
+          setSyncState("error", "ลบไม่สำเร็จ");
+          return { isOk: false, error: err };
+        }
+      }
+    };
+    window.dataSdk = sheetsDataSdk;
+
+    let tasks=[], editingId=null, selectedSubject=null, busy=false, ready=false, confirmingId=null;
+    const subjects=[
+      ["ท33101","ภาษาไทย5"],["ค33101","คณิตศาสตร์5"],["ว33109","วิทยาศาสตร์ 5"],["ส33101","สังคมศึกษา5"],["พ33101","สุขศึกษาและพลศึกษา5"],["ศ33101","ศิลปะ5"],["ง33101","การงาน5"],["อ33101","ภาษาอังกฤษ5"],["ค33201","คณิตศาสตร์เพิ่มเติม5"],["ว33205","ฟิสิกส์5"],["ว33225","เคมี5"],["ว33245","ชีววิทยา5"],["อ33207","ภาษาอังกฤษเพื่อการสื่อสาร5"],["พ33201","พลศึกษา 5"],["ส33233","หน้าที่พลเมือง3"],["ส33203","อิสลามศึกษา5"],["ก33901","กิจกรรมแนะแนว"],["ก33905","กิจกรรมชุมนุม"],["ก33903","กิจกรรมเพื่อสังคมและสาธารณประโยชน์"],
+      ["AK 22101","Al-akhlaq"],["AQ 22101","Al-aqidah"],["AR 22101","An-nahw"],["FQ 22101","Al-fiqh"],["HD 22101","Al-hadist"],["MY 22101","Melayu"],["QR 22101","Al-quran wattajwid"],["TR 22101","At-tarikh"],["AR 22201","Al-arabiah"],["AR 22203","As-sarf"],["AR 22205","Al-insyaa"],["AR 22207","Al-imlaa"],["QR 22201","At-tafsir"]
+    ];
+    const OUTSIDE='__outside__';
+    const categoryOf=key=>key===OUTSIDE?'outside':key==='ส33203'||/^(AK|AQ|AR|FQ|HD|MY|QR|TR) 22(?:1|2)\d{2}$/.test(key)?'religion':'general';
+    const subjectLabel=key=>{if(key===OUTSIDE)return 'งานนอก';const s=subjects.find(row=>row[0]===key);return s?s.join(' '):key};
+    const subjectSelect=$('task-subject');subjects.forEach(([code,name])=>{const option=document.createElement('option');option.value=code;option.textContent=code+' '+name;subjectSelect.append(option)});const outsideOption=document.createElement('option');outsideOption.value=OUTSIDE;outsideOption.textContent='งานนอก';subjectSelect.append(outsideOption);
+    let selectedCategory='all';$('category-filters').addEventListener('click',e=>{const button=e.target.closest('button[data-category]');if(!button)return;selectedCategory=button.dataset.category;$('category-filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render()});
+    subjectSelect.addEventListener('change',()=>{selectedSubject=subjectSelect.value||null;$('selected-subject').textContent=selectedSubject?'วิชา / หมวด: '+subjectLabel(selectedSubject):''});
+    const priorityRank={high:0,medium:1,low:2};
+    const priorityText={high:"สำคัญสูง",medium:"ปานกลาง",low:"สำคัญต่ำ"};
+    const dateOnly=()=>new Date().toLocaleDateString("en-CA");
+    const fmtDate=s=>{if(!s)return "ไม่ระบุกำหนด";const d=new Date(s+"T12:00:00");return Number.isNaN(d.getTime())?s:new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"short",year:"numeric"}).format(d)};
+    function notice(text,type="error"){const el=$("status-message");el.textContent=text;el.className="message show "+type}
+    function clearNotice(){$("status-message").className="message"}
+    function icon(name){return `<i data-lucide="${name}"></i>`}
+    function render(){
+      $("total-count").textContent=tasks.length;
+      $("active-count").textContent=tasks.filter(t=>!t.completed).length;
+      $("done-count").textContent=tasks.filter(t=>t.completed).length;
+      const today=dateOnly(), inThree=new Date();inThree.setDate(inThree.getDate()+3);const soonEnd=inThree.toLocaleDateString("en-CA");
+      $("soon-count").textContent=tasks.filter(t=>!t.completed&&t.deadline&&t.deadline>=today&&t.deadline<=soonEnd).length;
+      const q=$("search").value.trim().toLocaleLowerCase("th");
+      const filter=$("filter").value,sort=$("sort").value;
+      const shown=tasks.filter(t=>(selectedCategory==='all'||categoryOf(t.subject)===selectedCategory)&&(filter==="all"||(filter==="done"?t.completed:!t.completed))&&(!q||(t.title+' '+(t.details||'')+' '+subjectLabel(t.subject||'')).toLocaleLowerCase('th').includes(q)));
+      shown.sort((a,b)=>{
+        if(a.completed!==b.completed)return Number(a.completed)-Number(b.completed);
+        if(sort==="priority")return (priorityRank[a.priority]??1)-(priorityRank[b.priority]??1)||(a.deadline||"9999").localeCompare(b.deadline||"9999");
+        if(sort==="deadline")return (a.deadline||"9999").localeCompare(b.deadline||"9999");
+        return (b.created_at||"").localeCompare(a.created_at||"");
+      });
+      $("visible-count").textContent=shown.length+" รายการ";
+      const list=$("task-list");list.replaceChildren();
+      const groups=new Map();
+      subjects.filter(([code])=>selectedCategory==='all'||categoryOf(code)===selectedCategory).forEach(([code,name])=>{const section=document.createElement('section');section.className='subject';const head=document.createElement('div');head.className='subject-head';const info=document.createElement('div');const codeEl=document.createElement('p');codeEl.className='subject-code';codeEl.textContent=code;const nameEl=document.createElement('h3');nameEl.className='subject-name';nameEl.textContent=name;info.append(codeEl,nameEl);const add=document.createElement('button');add.type='button';add.className='subject-add';add.textContent='+ เพิ่มงาน';add.setAttribute('aria-label','เพิ่มงานวิชา '+name);add.onclick=()=>openSubject(code);head.append(info,add);const contents=document.createElement('div');contents.className='subject-tasks';section.append(head,contents);list.append(section);groups.set(code,contents)});
+      if(selectedCategory==='all'||selectedCategory==='outside'){const section=document.createElement('section');section.className='subject';const head=document.createElement('div');head.className='subject-head';const h=document.createElement('h3');h.className='subject-name';h.textContent='งานนอก';const add=document.createElement('button');add.type='button';add.className='subject-add';add.textContent='+ เพิ่มงาน';add.onclick=()=>openSubject(OUTSIDE);head.append(h,add);const contents=document.createElement('div');contents.className='subject-tasks';section.append(head,contents);list.append(section);groups.set(OUTSIDE,contents)}
+      const other=shown.filter(t=>!groups.has(t.subject));if(other.length){const section=document.createElement('section');section.className='subject';const head=document.createElement('div');head.className='subject-head';const h=document.createElement('h3');h.className='subject-name';h.textContent='งานเดิมที่ยังไม่ได้ระบุวิชา';head.append(h);const contents=document.createElement('div');contents.className='subject-tasks';section.append(head,contents);list.append(section);groups.set('',contents)}
+      shown.forEach(t=>{
+        const row=document.createElement("article");row.className="task"+(t.completed?" done":"");
+        const check=document.createElement("button");check.type="button";check.className="complete-btn";check.setAttribute("aria-label",t.completed?"ทำเครื่องหมายว่ายังไม่เสร็จ: "+t.title:"ทำเครื่องหมายว่าเสร็จแล้ว: "+t.title);check.innerHTML=t.completed?icon("check"):"";check.onclick=()=>updateTask(t,{completed:!t.completed});
+        const body=document.createElement("div");body.className="task-body";
+        const top=document.createElement("div");top.className="task-top";
+        const title=document.createElement("h3");title.className="task-title";title.textContent=t.title;
+        const actions=document.createElement("div");actions.className="actions";
+        if(confirmingId===t.__backendId){
+          const group=document.createElement("div");group.className="confirm-row";
+          const yes=document.createElement("button");yes.className="confirm-delete";yes.textContent="ยืนยันลบ";yes.onclick=()=>deleteTask(t,yes);
+          const no=document.createElement("button");no.className="cancel-delete";no.textContent="ยกเลิก";no.onclick=()=>{confirmingId=null;render()};
+          group.append(yes,no);actions.append(group)
+        }else{
+          const edit=document.createElement("button");edit.className="icon-btn";edit.type="button";edit.setAttribute("aria-label","แก้ไข "+t.title);edit.innerHTML=icon("pencil");edit.onclick=()=>startEdit(t);
+          const del=document.createElement("button");del.className="icon-btn danger";del.type="button";del.setAttribute("aria-label","ลบ "+t.title);del.innerHTML=icon("trash-2");del.onclick=()=>{confirmingId=t.__backendId;render()};
+          actions.append(edit,del)
+        }
+        top.append(title,actions);body.append(top);
+        if(t.details){const desc=document.createElement("p");desc.className="task-details";desc.textContent=t.details;body.append(desc)}
+        const meta=document.createElement("div");meta.className="task-meta";
+        const badge=document.createElement("span");badge.className="badge "+(t.priority||"medium");badge.textContent=priorityText[t.priority]||"ปานกลาง";
+        const deadline=document.createElement("span");deadline.className="deadline"+(!t.completed&&t.deadline&&t.deadline<today?" overdue":"");deadline.innerHTML=icon("calendar-days");const label=document.createElement("span");label.textContent=t.deadline?("กำหนด "+fmtDate(t.deadline)):"ไม่ระบุกำหนด";deadline.append(label);
+        meta.append(badge,deadline);body.append(meta);row.append(check,body);(groups.get(t.subject)||groups.get('')).append(row)
+      });
+      groups.forEach((container)=>{if(!container.children.length){const p=document.createElement('p');p.className='subject-empty';p.textContent=q||filter!=='all'?'ไม่พบงานที่ตรงกับตัวกรอง':'ยังไม่มีงานในวิชานี้';container.append(p)}});
+      renderPriority(today,soonEnd);lucide.createIcons()
+    }
+    let priorityStatus='all';
+    function renderPriority(today,soonEnd){
+      const q=$('priority-search').value.trim().toLocaleLowerCase('th'), category=$('priority-category').value;
+      const shown=tasks.filter(t=>(category==='all'||categoryOf(t.subject)===category)&&(!q||(t.title+' '+(t.details||'')+' '+subjectLabel(t.subject||'')).toLocaleLowerCase('th').includes(q))&&(priorityStatus==='all'||(priorityStatus==='done'?t.completed:priorityStatus==='overdue'?!t.completed&&!!t.deadline&&t.deadline<today:!t.completed&&!!t.deadline&&t.deadline>=today&&t.deadline<=soonEnd)));
+      shown.sort((a,b)=>(a.deadline||'9999-12-31').localeCompare(b.deadline||'9999-12-31')||(priorityRank[a.priority]??1)-(priorityRank[b.priority]??1)||(a.created_at||'').localeCompare(b.created_at||''));
+      $('priority-count').textContent=shown.length+' รายการ';const list=$('priority-list');list.replaceChildren();
+      if(!shown.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='ไม่พบงานที่ตรงกับตัวกรอง';list.append(empty)}
+      shown.forEach(t=>{
+        const overdue=!t.completed&&t.deadline&&t.deadline<today,soon=!t.completed&&t.deadline&&t.deadline>=today&&t.deadline<=soonEnd;
+        const row=document.createElement('article');row.className='priority-item'+(overdue?' overdue-item':'')+(t.completed?' done':'');
+        const check=document.createElement('button');check.type='button';check.className='complete-btn';check.setAttribute('aria-label',(t.completed?'ทำเครื่องหมายว่ายังไม่เสร็จ: ':'ทำเครื่องหมายว่าเสร็จแล้ว: ')+t.title);check.innerHTML=t.completed?icon('check'):'';check.onclick=()=>updateTask(t,{completed:!t.completed});
+        const body=document.createElement('div');body.className='task-body';const top=document.createElement('div');top.className='task-top';const title=document.createElement('h3');title.className='task-title';title.textContent=t.title;const actions=document.createElement('div');actions.className='actions';
+        if(confirmingId===t.__backendId){const yes=document.createElement('button');yes.type='button';yes.className='confirm-delete';yes.textContent='ยืนยันลบ';yes.onclick=()=>deleteTask(t,yes);const no=document.createElement('button');no.type='button';no.className='cancel-delete';no.textContent='ยกเลิก';no.onclick=()=>{confirmingId=null;render()};actions.classList.add('confirm-row');actions.append(yes,no)}else{const edit=document.createElement('button');edit.type='button';edit.className='icon-btn';edit.setAttribute('aria-label','แก้ไข '+t.title);edit.innerHTML=icon('pencil');edit.onclick=()=>startEdit(t);const del=document.createElement('button');del.type='button';del.className='icon-btn danger';del.setAttribute('aria-label','ลบ '+t.title);del.innerHTML=icon('trash-2');del.onclick=()=>{confirmingId=t.__backendId;render()};actions.append(edit,del)}top.append(title,actions);body.append(top);
+        const subject=document.createElement('p');subject.className='task-details';subject.textContent='วิชา: '+subjectLabel(t.subject||'')+'  ·  หมวดหมู่: '+({religion:'ศาสนา',general:'สามัญ',outside:'งานนอก'}[categoryOf(t.subject)]);body.append(subject);
+        const meta=document.createElement('div');meta.className='task-meta';const badge=document.createElement('span');badge.className='badge '+(t.priority||'medium');badge.textContent=priorityText[t.priority]||'ปานกลาง';const date=document.createElement('span');date.className='deadline'+(overdue?' overdue':'');date.textContent='กำหนดส่ง: '+fmtDate(t.deadline);const status=document.createElement('span');status.className='priority-status'+(t.completed?' done-status':overdue?'':soon?' soon':' none');status.textContent=t.completed?'เสร็จแล้ว':overdue?'เลยกำหนด':soon?'ใกล้กำหนด':t.deadline?'ยังไม่ถึงกำหนด':'ไม่มีเดดไลน์';meta.append(badge,date,status);body.append(meta);row.append(check,body);list.append(row)
+      });
+    }
+    function resetForm(){$("task-form").reset();editingId=null;selectedSubject=null;$("form-heading").textContent="เพิ่มงานใหม่";$("form-subtitle").textContent="เลือกวิชาหรืองานนอกเพื่อเพิ่มงาน";$("selected-subject").textContent="";$("save-label").textContent="บันทึก"}
+    function openSubject(code){resetForm();selectedSubject=code;subjectSelect.value=code;$("selected-subject").textContent="วิชา / หมวด: "+subjectLabel(code);$("task-title").focus();$("task-title").scrollIntoView({behavior:'smooth',block:'center'});clearNotice()}
+    function startEdit(t){editingId=t.__backendId;selectedSubject=t.subject||null;subjectSelect.value=selectedSubject||'';$("selected-subject").textContent=selectedSubject?"วิชา / หมวด: "+subjectLabel(selectedSubject):"งานเดิมที่ยังไม่ได้ระบุวิชา";$("task-title").value=t.title;$("task-details").value=t.details||"";$("task-priority").value=t.priority||"medium";$("task-deadline").value=t.deadline||"";$("form-heading").textContent="แก้ไขงาน";$("form-subtitle").textContent="ปรับรายละเอียดงานให้เป็นปัจจุบัน";$("save-label").textContent="บันทึกการแก้ไข";$("task-title").focus();$("task-title").scrollIntoView({behavior:'smooth',block:'center'});clearNotice()}
+    async function updateTask(t,changes){if(busy)return;if(!ready){openSettingsModal("กรุณาตั้งค่าลิงก์ Google Apps Script ก่อนใช้งาน");return}busy=true;clearNotice();try{const result=await window.dataSdk.update({...t,...changes});if(!result.isOk)notice("เปลี่ยนสถานะงานไม่สำเร็จ กรุณาลองอีกครั้ง")}catch(e){notice("เปลี่ยนสถานะงานไม่สำเร็จ กรุณาลองอีกครั้ง")}finally{busy=false}}
+    async function deleteTask(t,button){if(busy)return;if(!ready){openSettingsModal("กรุณาตั้งค่าลิงก์ Google Apps Script ก่อนใช้งาน");return}busy=true;button.disabled=true;button.textContent="กำลังลบ...";clearNotice();try{const result=await window.dataSdk.delete(t);if(result.isOk){confirmingId=null;if(editingId===t.__backendId)resetForm();notice("ลบงานแล้ว","success")}else notice("ลบงานไม่สำเร็จ กรุณาลองอีกครั้ง")}catch(e){notice("ลบงานไม่สำเร็จ กรุณาลองอีกครั้ง")}finally{busy=false;button.disabled=false;button.textContent="ยืนยันลบ"}}
+    $("task-form").addEventListener("submit",async e=>{
+      e.preventDefault();if(busy)return;
+      if(!ready){openSettingsModal("กรุณาตั้งค่าลิงก์ Google Apps Script ก่อนบันทึกงาน");return}
+      const title=$("task-title").value.trim();if(!title){$("task-title").focus();return}
+      if(!editingId&&!selectedSubject){notice("กรุณากดปุ่มเพิ่มงานในรายวิชาที่ต้องการก่อน");$("task-list").scrollIntoView({behavior:'smooth'});return}
+      if(!editingId&&tasks.length>=999){notice("รายการเต็มแล้ว (999 งาน) กรุณาลบบางงานก่อนเพิ่มใหม่");return}
+      busy=true;const btn=$("save-button");btn.disabled=true;$("save-label").textContent="กำลังบันทึก...";clearNotice();
+      try{
+        const payload={title,details:$("task-details").value.trim(),priority:$("task-priority").value,deadline:$("task-deadline").value,subject:selectedSubject||""};
+        const old=tasks.find(t=>t.__backendId===editingId);
+        const result=old?await window.dataSdk.update({...old,...payload}):await window.dataSdk.create({...payload,completed:false,created_at:new Date().toISOString()});
+        if(result.isOk){resetForm();notice(old?"บันทึกการแก้ไขแล้ว":"เพิ่มงานเรียบร้อยแล้ว","success")}else notice("บันทึกงานไม่สำเร็จ กรุณาลองอีกครั้ง")
+      }catch(err){notice("บันทึกงานไม่สำเร็จ กรุณาลองอีกครั้ง")}
+      finally{busy=false;btn.disabled=false;$("save-label").textContent=editingId?"บันทึกการแก้ไข":"บันทึก"}
+    });
+    $("cancel-edit").onclick=resetForm;
+    $("focus-add").onclick=()=>{$("task-list").scrollIntoView({behavior:"smooth",block:"start"});notice("เลือกวิชาแล้วกดปุ่มเพิ่มงานในวิชานั้น","success")};
+    ["search","filter","sort"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+    ['priority-search','priority-category'].forEach(id=>$(id).addEventListener(id==='priority-search'?'input':'change',render));
+    $('priority-filters').addEventListener('click',e=>{const button=e.target.closest('button[data-status]');if(!button)return;priorityStatus=button.dataset.status;$('priority-filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render()});
+    function setView(view){const priority=view==='priority';$('priority-panel').hidden=!priority;document.querySelector('.list-panel').hidden=priority;$('tab-priority').setAttribute('aria-selected',String(priority));$('tab-subjects').setAttribute('aria-selected',String(!priority))}
+    $('tab-priority').onclick=()=>setView('priority');$('tab-subjects').onclick=()=>setView('subjects');
+
+    function showModalFeedback(text,type="error"){
+      const el = $("modal-feedback");
+      if(!text){el.className="message";el.textContent="";return}
+      el.textContent = text;
+      el.className = "message show " + type;
+    }
+    function openSettingsModal(hint=""){
+      $("apps-script-url-input").value = getApiUrl();
+      showModalFeedback(hint, hint ? "info" : "");
+      $("settings-modal").classList.add("show");
+      $("apps-script-url-input").focus();
+    }
+    function closeSettingsModal(){
+      $("settings-modal").classList.remove("show");
+      showModalFeedback("");
+    }
+    $("open-settings-btn").onclick = () => openSettingsModal();
+    $("banner-settings-btn").onclick = () => openSettingsModal();
+    $("close-settings-btn").onclick = closeSettingsModal;
+    $("settings-modal").addEventListener("click", e => { if(e.target === $("settings-modal")) closeSettingsModal(); });
+    $("reset-url-btn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      $("apps-script-url-input").value = "";
+      tasks = [];
+      ready = false;
+      render();
+      showModalFeedback("ล้างค่าการเชื่อมต่อแล้ว", "info");
+      setSyncState("", "รอตั้งค่าลิงก์ชีต");
+      $("setup-banner").classList.add("show");
+    };
+    $("save-url-btn").onclick = async () => {
+      const val = $("apps-script-url-input").value.trim();
+      if(!val){
+        showModalFeedback("กรุณาวางลิงก์ Google Apps Script Web App URL ก่อนบันทึก");
+        return;
+      }
+      if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/.test(val)){
+        showModalFeedback("รูปแบบ URL ไม่ถูกต้อง — ต้องเป็นลิงก์ Web App ที่ขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec");
+        return;
+      }
+      const btn = $("save-url-btn");
+      btn.disabled = true;
+      btn.textContent = "กำลังทดสอบ...";
+      showModalFeedback("กำลังเชื่อมต่อกับ Google Sheet...", "info");
+      const prev = localStorage.getItem(STORAGE_KEY);
+      localStorage.setItem(STORAGE_KEY, val);
+      const result = await connectSheet();
+      btn.disabled = false;
+      btn.textContent = "บันทึกและทดสอบการเชื่อมต่อ";
+      if(result.isOk){
+        closeSettingsModal();
+        notice("เชื่อมต่อ Google Sheet เรียบร้อยแล้ว", "success");
+      }else{
+        if(prev) localStorage.setItem(STORAGE_KEY, prev); else localStorage.removeItem(STORAGE_KEY);
+        showModalFeedback("เชื่อมต่อไม่สำเร็จ: กรุณาตรวจสอบว่า Deploy เป็น Web App และตั้งสิทธิ์ 'ทุกคน (Anyone)' แล้ว");
+      }
+    };
+    $("refresh-btn").onclick = async () => {
+      clearNotice();
+      const res = await connectSheet();
+      if(res.isOk) notice("ซิงค์ข้อมูลล่าสุดจาก Google Sheet แล้ว", "success");
+    };
+
+    async function connectSheet(){
+      const result = await window.dataSdk.init({onDataChanged(data){tasks=data;render()}});
+      if(result.isOk){
+        ready = true;
+        clearNotice();
+      }else{
+        ready = false;
+        if(!result.notConfigured){
+          notice("โหลดรายการงานจาก Google Sheet ไม่สำเร็จ กรุณาตรวจสอบลิงก์ Apps Script หรือสิทธิ์การเข้าถึง");
+        }
+      }
+      return result;
+    }
+
+    $("today-label").textContent=new Intl.DateTimeFormat("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+    render();
+    connectSheet();
+  </script>
+ </body>
+</html>
